@@ -521,6 +521,15 @@ class WikiNode:
     def find_html(
         self,
         target_tags: str | list[str],
+        *,
+        attr_name: str,
+        attr_value: str,
+    ) -> Iterator["HTMLNode"]: ...
+
+    @overload
+    def find_html(
+        self,
+        target_tags: str | list[str],
         with_index: Literal[True],
     ) -> Iterator[tuple[int, "HTMLNode"]]: ...
 
