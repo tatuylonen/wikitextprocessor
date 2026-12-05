@@ -969,6 +969,10 @@ def expr_fn(
     """Implements the #expr parser function."""
     full_expr = expander(args[0]).strip().lower() if args else ""
     full_expr = full_expr or ""
+    if args and not full_expr:
+        # MediaWiki returns an empty string (not an error) for an empty
+        # or whitespace-only expression, e.g. `{{#expr:}}` or `{{#expr: }}`
+        return ""
     tokens = list(
         m.group(0)
         for m in re.finditer(

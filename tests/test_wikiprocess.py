@@ -257,7 +257,8 @@ return export
         self.parserfn('{{#iferror:aa<div\nclass="error"\n>foo</div>|T|F}}', "T")
 
     def test_iferror7(self):
-        self.parserfn("{{#iferror:{{#expr:}}|T|F}}", "T")
+        # MediaWiki expands an empty #expr to "", which is not an error
+        self.parserfn("{{#iferror:{{#expr:}}|T|F}}", "F")
 
     def test_iferror8(self):
         self.parserfn("{{#iferror:{{#expr:!!!}}|T|F}}", "T")
@@ -961,6 +962,18 @@ MORE
 
     def test_expr65(self):
         self.parserfn("{{#expr:.}}", "0")
+
+    def test_expr_empty(self):
+        self.parserfn("{{#expr:}}", "")
+
+    def test_expr_empty_space(self):
+        self.parserfn("{{#expr: }}", "")
+
+    def test_expr_empty_newline(self):
+        self.parserfn("{{#expr:\n}}", "")
+
+    def test_expr_empty_mixed_whitespace(self):
+        self.parserfn("{{#expr:   \n  \t }}", "")
 
     def test_padleft1(self):
         self.parserfn("{{padleft:xyz|5}}", "00xyz")
