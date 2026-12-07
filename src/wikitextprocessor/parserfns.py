@@ -1245,6 +1245,8 @@ time_fmt_map: dict[
 
 # This format is in Python datetime library's format
 MEDIAWIKI_TIMESTAMP_FORMAT = "%Y%m%d%H%M%S"
+# A year in a date: four digits not part of a longer number
+RE_YEAR = re.compile(r"(?<!\d)\d{4}(?!\d)")
 
 
 def format_with_wiki_timeformat(ctx: "Wtp", t: datetime, fmt: str) -> str:
@@ -1277,6 +1279,13 @@ def parse_timestamp(
         dt = "now"
 
     settings: dict[str, Any] = {"RETURN_AS_TIMEZONE_AWARE": True}
+    # Like PHP's DateTime, used by MediaWiki: a month with a year ("Feb 1906",
+    # "1906-02") gives the first day of the month, while a year alone or a
+    # month alone gets the current day. dateparser uses the current day
+    # by default. Wiktionary modules format such dates with "j" to know if
+    # the day was given.
+    if RE_YEAR.search(orig_dt) and not RE_YEAR.fullmatch(orig_dt.strip()):
+        settings["PREFER_DAY_OF_MONTH"] = "first"
     if loc in ("", "0"):
         dt += " UTC"
 

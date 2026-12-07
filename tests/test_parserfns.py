@@ -20,6 +20,49 @@ class TestParserFunctions(TestCase):
             "14 September 2013",
         )
 
+    def test_time_fn_without_day(self) -> None:
+        # Like PHP's DateTime, used by MediaWiki: a month and a year give the
+        # first day of the month, not the current day. Wiktionary modules
+        # rely on it to tell whether a date has a day ([ZH] 不平等條約,
+        # `{{quote-journal|zh|date=Feb 1906}}`)
+        self.wtp.add_page(
+            "Module:date",
+            828,
+            """return {f = function(frame)
+              return mw.language.getContentLanguage():formatDate(
+                "Y-m-d", frame.args[1])
+            end}""",
+            model="Scribunto",
+        )
+        self.wtp.start_page("test")
+        for date in ("Feb 1906", "February 1906", "1906-02", "1906 February"):
+            with self.subTest(date=date):
+                self.assertEqual(
+                    self.wtp.expand(f"{{{{#time:Y-m-d|{date}}}}}"), "1906-02-01"
+                )
+                self.assertEqual(
+                    self.wtp.expand(f"{{{{#invoke:date|f|{date}}}}}"),
+                    "1906-02-01",
+                )
+        # A full date keeps its day
+        self.assertEqual(
+            self.wtp.expand("{{#time:Y-m-d|7 February 1906}}"), "1906-02-07"
+        )
+
+    def test_time_fn_fill_in(self) -> None:
+        # https://www.mediawiki.org/wiki/Help:Extension:ParserFunctions##time
+        # A year alone, or a month alone, gets the current day
+        from datetime import datetime, timezone
+
+        self.wtp.start_page("test")
+        now = datetime.now(timezone.utc)
+        self.assertEqual(
+            self.wtp.expand("{{#time:Y-m-d|2003}}"), now.strftime("2003-%m-%d")
+        )
+        self.assertEqual(
+            self.wtp.expand("{{#time:m-d|June}}"), now.strftime("06-%d")
+        )
+
     def test_coordinates_fn(self) -> None:
         self.wtp.start_page("Test")
         self.assertEqual(
