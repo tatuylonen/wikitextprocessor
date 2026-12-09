@@ -1386,17 +1386,18 @@ class Wtp:
                     if not args:
                         return "{{" + fn_name + "}}"
                     return "{{" + fn_name + ":" + "|".join(args) + "}}"
+                stack_name = fn_name
+                if fn_name in self.parser_function_aliases:
+                    fn_name = self.parser_function_aliases[fn_name]
+                if fn_name == "#invoke" and not expand_invoke:
+                    return "{{#invoke:" + "|".join(args) + "}}"
                 # Call parser function
-                self.expand_stack.append(fn_name)
+                self.expand_stack.append(stack_name)
 
                 def expander(arg: str) -> str:
                     return expand_recurse(arg, parent, True)
 
-                if fn_name in self.parser_function_aliases:
-                    fn_name = self.parser_function_aliases[fn_name]
                 if fn_name == "#invoke":
-                    if not expand_invoke:
-                        return "{{#invoke:" + "|".join(args) + "}}"
                     ret = invoke_fn(args, expander, parent)
                     # print(f"invoke: {ret=!r}")
                 else:
@@ -1475,11 +1476,10 @@ class Wtp:
                         if fn_name in PARSER_FUNCTIONS or fn_name.startswith(
                             "#"
                         ):
-                            self.expand_stack.append(fn_name)
+                            # expand_parserfn() adds fn_name to the stack
                             ret = expand_parserfn(
                                 fn_name, (tname[ofs + 1 :].lstrip(),) + args[1:]
                             )
-                            self.expand_stack.pop()
                             parts.append(ret)
                             continue
 

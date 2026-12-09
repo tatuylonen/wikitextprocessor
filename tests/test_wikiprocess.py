@@ -4374,6 +4374,24 @@ return export""",
         level3_node = level2_node.children[1]
         self.assertEqual(level3_node.kind, NodeKind.LEVEL3)
 
+    def test_nested_parser_functions_depth(self):
+        # https://tr.wiktionary.org/wiki/Şablon:tr-ünlü-çekimi has 60 nested
+        # "#ifeq" calls, MediaWiki's expansion depth for it is 68 of 100.
+        # Each parser function call should add one level, not two.
+        self.ctx.start_page("Tt")
+        text = "{{#ifeq:a|b|x|" * 60 + "deep" + "}}" * 60
+        self.assertEqual(self.ctx.expand(text), "deep")
+        self.assertEqual(len(self.ctx.errors), 0)
+        self.assertEqual(len(self.ctx.expand_stack), 1)
+
+    def test_not_expanded_invoke_leaves_stack(self):
+        self.ctx.start_page("Tt")
+        self.assertEqual(
+            self.ctx.expand("{{#invoke:foo|bar}}", expand_invoke=False),
+            "{{#invoke:foo|bar}}",
+        )
+        self.assertEqual(len(self.ctx.expand_stack), 1)
+
 
 # XXX Test template_fn
 
