@@ -1594,12 +1594,12 @@ def coordinates_fn(
 def pagesize_fn(
     wtp: "Wtp", fn_name: str, args: list[str], expander: Callable[[str], str]
 ) -> str:
-    # Return size of page in bytes. If "R" is given, format the number without
-    # commas, otherwise format number with comma thousand separators
+    # Return size of page in bytes, with comma thousand separators, or without
+    # them if "R" (raw) is given: https://www.mediawiki.org/wiki/Help:Magic_words
     if not args:
         return '<strong class="error">No arguments given to #pagesize</strong>'
     page_name = args[0]
-    comma_formatting = args[1].strip() == "R" if len(args) >= 2 else False
+    comma_formatting = args[1].strip() != "R" if len(args) >= 2 else True
 
     body = wtp.get_page_body(page_name, None)
     if body is None:
@@ -1609,8 +1609,6 @@ def pagesize_fn(
         return f"{body_length:,}"
     else:
         return f"{body_length}"
-
-    return "0"
 
 
 def filepath_fn(
