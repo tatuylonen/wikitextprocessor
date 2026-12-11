@@ -33,19 +33,26 @@ class TestParserFunctions(TestCase):
         self.wtp.start_page("Test")
         self.assertEqual(
             self.wtp.expand("{{PAGESIZE:sizetestA|R}}"),
-            "7,000",
-        )
-        self.assertEqual(
-            self.wtp.expand("{{PAGESIZE:sizetestB|R}}"),
-            "14,000",
-        )
-        self.assertEqual(
-            self.wtp.expand("{{PAGESIZE:sizetestA}}"),
             "7000",
         )
         self.assertEqual(
-            self.wtp.expand("{{PAGESIZE:sizetestB}}"),
+            self.wtp.expand("{{PAGESIZE:sizetestB|R}}"),
             "14000",
+        )
+        self.assertEqual(
+            self.wtp.expand("{{PAGESIZE:sizetestA}}"),
+            "7,000",
+        )
+        self.assertEqual(
+            self.wtp.expand("{{PAGESIZE:sizetestB}}"),
+            "14,000",
+        )
+        # The raw size is the one templates compute with
+        self.assertEqual(
+            self.wtp.expand(
+                "{{#ifexpr:{{PAGESIZE:sizetestA|R}} < 11|stub|page}}"
+            ),
+            "page",
         )
 
     def test_filepath_fn1(self) -> None:
