@@ -1452,6 +1452,7 @@ class Wtp:
                     # Remove <noinvoke/>
 
                     tname = re.sub(r"<noinclude\s*/>", "", tname)
+                    tname_with_spaces = tname
 
                     # Strip safesubst: and subst: prefixes
                     # XXX if safesubst -> invert expand mode and strip
@@ -1498,6 +1499,25 @@ class Wtp:
 
                     # Otherwise it must be a template expansion
                     name = tname
+
+                    # MediaWiki leaves a call whose name is not a valid title
+                    # as literal text, with its arguments expanded
+                    # (see MediaWiki's Parser::braceSubstitution() and
+                    # TitleParser::splitTitleString())
+                    tpl_title = name.split("#", 1)[0].removeprefix(":").strip()
+                    if tpl_title == "" or re.search(
+                        r"[][{}|<>\x00-\x1f\x7f]", tpl_title
+                    ):
+                        new_args = tuple(
+                            expand_recurse(x, parent, expand_all)
+                            for x in args[1:]
+                        )
+                        parts.append(
+                            self._unexpanded_template(
+                                (tname_with_spaces,) + new_args, nowiki
+                            )
+                        )
+                        continue
 
                     if name in self.template_override_funcs and not nowiki:
                         # print("Name in template_overrides: {}".format(name))
