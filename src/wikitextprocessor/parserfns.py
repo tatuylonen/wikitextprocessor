@@ -1827,7 +1827,7 @@ PARSER_FUNCTIONS = {
     "CURRENTMONTHABBREV": currentmonthabbrev_fn,
     "CURRENTDAY": currentday_fn,
     "CURRENTDAY2": currentday2_fn,
-    "CUEEWNTDOW": currentdow_fn,
+    "CURRENTDOW": currentdow_fn,
     "CURRENTDAYNAME": currentdayname_fn,
     "CURRENTTIME": currenttime_fn,
     "CURRENTHOUR": currenthour_fn,
