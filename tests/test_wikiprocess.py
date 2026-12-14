@@ -121,6 +121,16 @@ return export
             "Some [[:Template:unknown template]]",
         )
 
+    def test_invalid_template_title_is_literal(self) -> None:
+        # MediaWiki leaves a call whose name is not a valid title as literal
+        # text, with its arguments expanded
+        self.ctx.start_page("Test")
+        self.assertEqual(self.ctx.expand("{{ }}"), "{{ }}")
+        self.assertEqual(self.ctx.expand("{{ |{{lc:A}}}}"), "{{ |a}}")
+        self.assertEqual(self.ctx.expand("{{x[y|1}}"), "{{x[y|1}}")
+        # A valid title of a missing template is still a red link
+        self.assertEqual(self.ctx.expand("{{Foo}}"), "[[:Template:Foo]]")
+
     def test_basic6(self):
         self.parserfn("Some [[link text]] x", "Some [[link text]] x")
 
