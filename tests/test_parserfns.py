@@ -65,10 +65,7 @@ class TestParserFunctions(TestCase):
 
     def test_coordinates_fn(self) -> None:
         self.wtp.start_page("Test")
-        self.assertEqual(
-            self.wtp.expand("{{#coordinates|foo|bar|baz}}"),
-            "",
-        )
+        self.assertEqual(self.wtp.expand("{{#coordinates:foo|bar|baz}}"), "")
 
     def test_pagesize_fn(self) -> None:
         self.wtp.add_page("sizetestA", 0, body="AAAAAAA" * 1000)
@@ -297,8 +294,8 @@ class TestParserFunctions(TestCase):
     def test_isbn_fn1(self) -> None:
         self.wtp.start_page("Test")
         self.assertEqual(
-            self.wtp.expand("{{#isbn}}"),
-            "",
+            self.wtp.expand("{{#isbn:}}"),
+            "ISBN ",
         )
 
     def test_isbn_fn2(self) -> None:

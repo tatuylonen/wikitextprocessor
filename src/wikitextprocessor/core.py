@@ -1484,15 +1484,24 @@ class Wtp:
                             parts.append(ret)
                             continue
 
-                    # As a compatibility feature, recognize parser functions
-                    # also as the first argument of a template (without colon),
-                    # whether there are more arguments or not.  This is used
-                    # for magic words and some parser functions have an implicit
-                    # compatibility template that essentially does this.
+                    # Handle variables
                     fn_name = self._canonicalize_parserfn_name(tname)
                     if (
-                        fn_name in PARSER_FUNCTIONS and len(args) == 1
-                    ) or fn_name.startswith("#"):
+                        # Despite its name, PARSER_FUNCTIONS has entries for
+                        # all the known variables as well as all the known
+                        # parser functions
+                        fn_name in PARSER_FUNCTIONS
+                        # If a variable has arguments, like {{PAGENAME|foo}},
+                        # MediaWiki treats it as a template
+                        and len(args) == 1
+                        # The PARSER_FUNCTIONS entries that start with "#" are
+                        # all parser functions, not variables. Parser functions
+                        # that are followed by a colon are handled above;
+                        # parser functions that have made it this far aren't
+                        # followed by a colon, and MediaWiki treats them as
+                        # text.
+                        and not fn_name.startswith("#")
+                    ):
                         ret = expand_parserfn(fn_name, args[1:])
                         parts.append(ret)
                         continue

@@ -637,7 +637,9 @@ end
 return export""",
         )
         self.assertEqual(
-            self.wtp.expand("{{#invoke:test|test|foo=  {{#if||}} {{#if||}} }}"),
+            self.wtp.expand(
+                "{{#invoke:test|test|foo=  {{#if:||}} {{#if:||}} }}"
+            ),
             "",
         )
 
