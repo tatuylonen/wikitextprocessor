@@ -2649,6 +2649,34 @@ foo
         list_items = list(node.find_child_recursively(NodeKind.LIST_ITEM))
         self.assertEqual(len(list_items), 2)
 
+    def test_find_node_recursively2(self):
+        tree = self.parse(
+            "t",
+            """== English ==
+=== Noun ===
+# gloss 1
+## gloss 1a
+# gloss 2""",
+        )
+        node = tree.children[0]
+        list_items = list(node.find_child_recursively(NodeKind.LIST_ITEM))
+        self.assertEqual(len(list_items), 3)
+
+    def test_find_node_recursively_short(self):
+        # Short-circuit searching for nodes when reaching one; don't recurse
+        # deeper into something we've already yielded
+        tree = self.parse(
+            "t",
+            """== English ==
+=== Noun ===
+# gloss 1
+## gloss 1a
+# gloss 2""",
+        )
+        node = tree.children[0]
+        list_items = list(node.find_child_recursively_short(NodeKind.LIST_ITEM))
+        self.assertEqual(len(list_items), 2)
+
     def test_contain_node(self):
         tree = self.parse(
             "t",

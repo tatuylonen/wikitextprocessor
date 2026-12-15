@@ -454,6 +454,7 @@ class WikiNode:
         start_node: "WikiNode",
         current_node: Union["WikiNode", str],
         target_kinds: Union[list[NodeKind], NodeKind],
+        short_search: bool = False,
     ) -> Iterator["WikiNode"]:
         # Find nodes in WikiNode.children and WikiNode.largs recursively.
         # Search WikiNode.largs probably is not needed, add it because the
@@ -461,14 +462,17 @@ class WikiNode:
         if isinstance(current_node, WikiNode):
             if current_node != start_node and current_node.kind in target_kinds:
                 yield current_node
+                # If we don't want to recurse into stuff we already yielded
+                if short_search is True:
+                    return
             for child in current_node.children:
                 yield from self._find_node_recursively(
-                    start_node, child, target_kinds
+                    start_node, child, target_kinds, short_search
                 )
             for arg_list in current_node.largs:
                 for arg in arg_list:
                     yield from self._find_node_recursively(
-                        start_node, arg, target_kinds
+                        start_node, arg, target_kinds, short_search
                     )
 
     def find_child_recursively(
@@ -477,10 +481,20 @@ class WikiNode:
         # Similar to `find_child()` but also search nested nodes.
         yield from self._find_node_recursively(self, self, target_kinds)
 
+    def find_child_recursively_short(
+        self, target_kinds: Union[list[NodeKind], NodeKind]
+    ) -> Iterator["WikiNode"]:
+        # Similar to `find_child()` but also search nested nodes.
+        yield from self._find_node_recursively(
+            self, self, target_kinds, short_search=True
+        )
+
     def contain_node(
         self, target_kinds: Union[list[NodeKind], NodeKind]
     ) -> bool:
-        for node in self._find_node_recursively(self, self, target_kinds):
+        for node in self._find_node_recursively(
+            self, self, target_kinds, short_search=True
+        ):
             return True
         return False
 
