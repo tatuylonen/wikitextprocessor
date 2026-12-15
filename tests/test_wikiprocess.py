@@ -1367,6 +1367,12 @@ MORE
             ],
         )
 
+    def test_currentdow1(self):
+        # MediaWiki's CURRENTDOW is the UTC day of the week, 0 = Sunday
+        self.ctx.start_page("test page")
+        ret = self.ctx.expand("{{CURRENTDOW}}")
+        self.assertIn(ret, ["0", "1", "2", "3", "4", "5", "6"])
+
     @patch(
         "wikitextprocessor.core.Wtp.get_page",
         return_value=Page(
