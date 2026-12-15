@@ -131,6 +131,16 @@ return export
         # A valid title of a missing template is still a red link
         self.assertEqual(self.ctx.expand("{{Foo}}"), "[[:Template:Foo]]")
 
+    def test_hash_name_without_colon_is_literal(self) -> None:
+        self.ctx.start_page("Test")
+        # MediaWiki treats parser functions without colons as literal text
+        self.assertEqual(
+            self.ctx.expand("{{#ifeq|a|a|yes|{{lc:N}}}}"),
+            "{{#ifeq|a|a|yes|n}}",
+        )
+        # Parser functions with colons are valid parser functions
+        self.assertEqual(self.ctx.expand("{{#ifeq:a|a|yes|{{lc:N}}}}"), "yes")
+
     def test_basic6(self):
         self.parserfn("Some [[link text]] x", "Some [[link text]] x")
 
@@ -776,10 +786,7 @@ MORE
         self.parserfn("{{#titleparts:Help:foo/bar/baz|2}}", "Help:foo")
 
     def test_expr1(self):
-        self.parserfn(
-            "{{#expr}}",
-            '<strong class="error">Expression error near &lt;end&gt;</strong>',
-        )
+        self.parserfn("{{#expr:}}", "")
 
     def test_expr2(self):
         self.parserfn("{{#expr:1 + 2.34}}", "3.34")
@@ -972,9 +979,6 @@ MORE
 
     def test_expr65(self):
         self.parserfn("{{#expr:.}}", "0")
-
-    def test_expr_empty(self):
-        self.parserfn("{{#expr:}}", "")
 
     def test_expr_empty_space(self):
         self.parserfn("{{#expr: }}", "")
