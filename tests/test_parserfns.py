@@ -1,3 +1,4 @@
+from datetime import datetime
 from unittest import TestCase
 from unittest.mock import patch
 
@@ -49,19 +50,14 @@ class TestParserFunctions(TestCase):
             self.wtp.expand("{{#time:Y-m-d|7 February 1906}}"), "1906-02-07"
         )
 
+    # Use a day valid in every month and distinct from the first of the month.
+    @patch("dateparser.conf.settings.RELATIVE_BASE", datetime(2024, 3, 17))
     def test_time_fn_fill_in(self) -> None:
         # https://www.mediawiki.org/wiki/Help:Extension:ParserFunctions##time
         # A year alone, or a month alone, gets the current day
-        from datetime import datetime, timezone
-
         self.wtp.start_page("test")
-        now = datetime.now(timezone.utc)
-        self.assertEqual(
-            self.wtp.expand("{{#time:Y-m-d|2003}}"), now.strftime("2003-%m-%d")
-        )
-        self.assertEqual(
-            self.wtp.expand("{{#time:m-d|June}}"), now.strftime("06-%d")
-        )
+        self.assertEqual(self.wtp.expand("{{#time:Y-m-d|2003}}"), "2003-03-17")
+        self.assertEqual(self.wtp.expand("{{#time:m-d|June}}"), "06-17")
 
     def test_coordinates_fn(self) -> None:
         self.wtp.start_page("Test")
